@@ -164,7 +164,7 @@ window.MZ_TENANT='sufiya';}catch(e){}})();</script><script>window.MZ_COMPANY_BOO
   // ===== فحص تلقائي لآخر نسخة منشورة (يحل مشكلة "المتصفح عم يعرض نسخة قديمة مخزنة") =====
   // 🔔 لازم تتحدث CURRENT_VERSION هون كل مرة يصير فيها تعديل جديد على هاد الملف، بنفس الوقت يلي
   // بينحدث فيه رقم النسخة تبع "procurement" جوا ملف version.json (لازم يترفع مع كل تحديث كمان).
-  var CURRENT_VERSION = '2026-11-16.2';
+  var CURRENT_VERSION = '2026-12-14.1';
   window.__mzVersion = CURRENT_VERSION;
   var TOOL_KEY = 'procurement';
   var VERSION_URL = 'version.json';
@@ -255,6 +255,8 @@ window.MZ_TENANT='sufiya';}catch(e){}})();</script><script>window.MZ_COMPANY_BOO
   }
 
   function proceedIfPermitted(permissions){
+    // 🔒 2026-12-14: حساب «سوريا بس» (صلاحية branchUae مسكّرة)
+    try{ if(permissions && permissions.branchUae === false) localStorage.setItem('merzona-syria-only', '1'); else if(permissions) localStorage.removeItem('merzona-syria-only'); }catch(e){}
     if(permissions && permissions[TOOL_PERMISSION_KEY]){
       reveal();
     } else {
@@ -2597,6 +2599,9 @@ if (typeof module !== 'undefined') {
   var PROC_DRIVE_ROOTS = { uae: '1w3Oc1It95tJfdTXJyVqrMfErCBMcblj7', syria: '1CYCE3CwiGDRV5itxLCxhWE-fmf-JtMmC' };
   var driveSources = [];
   try { driveSources = JSON.parse(localStorage.getItem(DRIVE_CACHE_KEY) || '[]') || []; } catch (e) { driveSources = []; }
+  // 🔒 2026-12-14 (حمدي: عبد الرحمن ما لازم يشوف شي الو علاقة بالإمارات): حساب «سوريا بس»
+  function procSyriaOnly() { try { return localStorage.getItem('merzona-syria-only') === '1'; } catch (e) { return false; } }
+  if (procSyriaOnly()) driveSources = driveSources.filter(function (d) { var pfx = 'S'; try { pfx = (window.MzCompany && MzCompany.get().branches.syria.refPrefix) || 'S'; } catch (e) {} var r = String(d && d.ref || '').trim().toUpperCase(); return !/^[A-Z]{1,4}-Q-/.test(r) || r.indexOf(String(pfx).toUpperCase()) === 0; });
   function saveDriveSources() {
     try { localStorage.setItem(DRIVE_CACHE_KEY, JSON.stringify(driveSources.slice(0, 8))); } catch (e) {}
   }
@@ -2620,6 +2625,7 @@ if (typeof module !== 'undefined') {
     var found = [];
     var jobs = [];
     Object.keys(PROC_DRIVE_ROOTS).forEach(function (branch) {
+      if (branch !== 'syria' && procSyriaOnly()) return; // 🔒 2026-12-14: حساب «سوريا بس» ما بيقرأ مجلد الإمارات
       ['_Designs', '_Drafts'].forEach(function (sub) { jobs.push({ branch: branch, sub: sub }); });
     });
     var errors = 0;
