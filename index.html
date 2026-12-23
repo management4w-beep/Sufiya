@@ -8,6 +8,7 @@ S.key=function(i){var a=own(this);return i>=0&&i<a.length?a[i]:null};S.clear=fun
 Object.defineProperty(S,'length',{configurable:true,get:function(){return own(this).length}});
 if(window.IDBFactory){var F=IDBFactory.prototype,o=F.open,d=F.deleteDatabase;F.open=function(n,v){return v===undefined?o.call(this,P+n):o.call(this,P+n,v)};F.deleteDatabase=function(n){return d.call(this,P+n)};}
 window.MZ_TENANT='sufiya';}catch(e){}})();</script><script>window.MZ_COMPANY_BOOT={"nameEn": "Sufiya Glass", "nameAr": "صوفيه", "fullNameEn": "Sufiya Glass", "taglineEn": "Art in its purest form of Glass", "email": "sufiya.art79@gmail.com", "website": "", "phone": "+963116625999", "whatsapp": "+963939919670", "cities": "دمشق", "logo": "img/company-logo.png", "colors": {"accent": "#14aacc", "text": "#1d3856"}, "branches": {"uae": {"enabled": false}, "syria": {"enabled": true, "refPrefix": "S", "labelEn": "Damascus, Syria", "labelAr": "دمشق، سوريا", "flag": "🇸🇾", "addressHtml": "Damascus, Syria &nbsp; Tel: +963116625999 &nbsp; e: sufiya.art79@gmail.com", "hasVat": false, "trn": "", "jurisdictionEn": "Damascus courts shall have exclusive jurisdiction over any dispute arising from this contract.", "jurisdictionAr": "الاختصاص القضائي لحل أي نزاع ناتج عن هذا العقد ينعقد لمحاكم مدينة دمشق.", "bank": null}}};</script>
+<link rel="manifest" href="manifest.webmanifest">
 <script id="mz-view-mode">
 /* 👁️ 2026-11-18 (حمدي: "لازم يكون عندي صلاحية فوت شوف تاريخ التغييرات، اختار كل تاريخ وشوف عرض السعر كيف كان، بس
    دايمًا آخر ابديت هوي الأساس"): صفحة "نسخة قديمة للعرض بس" (#mzview=1) - بتنفتح بتاب جديد من سجل النسخ.
@@ -173,7 +174,7 @@ window.MZ_TENANT='sufiya';}catch(e){}})();</script><script>window.MZ_COMPANY_BOO
   // ===== فحص تلقائي لآخر نسخة منشورة (يحل مشكلة "المتصفح عم يعرض نسخة قديمة مخزنة") =====
   // 🔔 لازم تتحدث CURRENT_VERSION هون كل مرة يصير فيها تعديل جديد على هاد الملف، بنفس الوقت يلي
   // بينحدث فيه رقم النسخة تبع "index" جوا ملف version.json (لازم يترفع مع كل تحديث كمان).
-  var CURRENT_VERSION = '2026-12-23.1';
+  var CURRENT_VERSION = '2026-12-23.2';
   window.__mzVersion = CURRENT_VERSION;
   // 🆕 2026-09-25: باغ خطير لقيناه بطلب حمدي "لما بفتح تصميم من الداشبورد بيفتحلي عرض السعر، ولا تغيير
   // بيضبط الموضوع" - السبب الحقيقي: فحص "آخر نسخة منشورة" تحت (checkForUpdate) بيصير أحيانًا (خصوصًا
@@ -5595,10 +5596,14 @@ function captureFullQuotationData(){
   // ما بيتحدّث تلقائيًا - فلازم "نخبز" القيمة الحالية بالattribute/النص قبل ما نقرأ innerHTML،
   // وإلا رح نلتقط القيمة الأصلية القديمة بس مش يلي كتبها المستخدم فعليًا (نفس خطوة buildBakedHtmlSnapshot).
   document.querySelectorAll('#qty-rows input, #supply-rows input, #alum-spec-rows input, #specs-rows input, #acc-rows input, #pay-rows input, #notes-rows input').forEach(el=>{
-    el.setAttribute('value', el.value);
+    if(el.getAttribute('value') !== el.value) el.setAttribute('value', el.value);
   });
+  // 🐞 2026-12-23 (حمدي: عرض السعر «كتير عم يعلق»): كنا نكتب نص كل خانة نصية من جديد بكل لقطة حتى لو ما تغيّر،
+  // وهالكتابة بتنعدّ «تعديل» بالصفحة ← بتطلب لقطة تانية بعد 2.5 ث ← وهيك للأبد: الصفحة ما كانت ترتاح أبداً، وكل
+  // 2.5 ث تلتقط العرض كلو (مع التصميم والأوبشنات) حتى لو ما حدا عم يلمس شي. هلق منكتب بس إذا النص تغيّر فعلاً.
   document.querySelectorAll('#qty-rows textarea, #supply-rows textarea, #alum-spec-rows textarea, #specs-rows textarea, #acc-rows textarea, #pay-rows textarea, #notes-rows textarea').forEach(el=>{
-    el.textContent = (el.value.charAt(0) === '\n' ? '\n' : '') + el.value;
+    const t = (el.value.charAt(0) === '\n' ? '\n' : '') + el.value;
+    if(el.textContent !== t) el.textContent = t;
   });
   const data = { schema:'merzona-quotation-data-v1', fields:{}, rows:{}, qtyRowsHtml:'' };
   QUOTATION_FIELD_IDS.forEach(id=>{
